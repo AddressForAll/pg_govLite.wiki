@@ -1,4 +1,4 @@
-estamos oferecendo no kit a funçao lib.rel_disk_usage() v3... Ela já permite acompanhar:
+estamos oferecendo no kit a funçao lib.rel_disk_usage() v3... ver código-fonte abaixo. Ela já permite acompanhar:
 - Capacidade física de tabelas, índices e partições.
 - Cardinalidade e tamanho médio dos registros.
 - Padrões de acesso sequencial e indexado.
@@ -6,8 +6,31 @@ estamos oferecendo no kit a funçao lib.rel_disk_usage() v3... Ela já permite a
 - Estatísticas de manutenção.
 - Organização do particionamento.
 
-através dela o chatGPT pode nos ajudar a decidir se devemos ou não particionar tabelas gigantes, se devemos ou não cortar/adicionar indexações.
+Através dela o chatGPT pode nos ajudar a decidir se devemos ou não particionar tabelas gigantes, se devemos ou não cortar/adicionar indexações.  
 
+## uso 
+Exemplos:
+```sql
+ SELECT * FROM lib.rel_disk_usage();
+ SELECT * FROM lib.rel_disk_usage(ARRAY['grid_bronze','grid_silver']);
+ SELECT * FROM lib.rel_disk_usage(ARRAY['pg_catalog']); -- inclusao explicita de schema interno
+
+-- Para conferir especificamente as partições:
+SELECT
+    schema_name,
+    relname,
+    total_size,
+    is_partitioned,
+    is_partition,
+    parent_table,
+    partition_count,
+    partition_key,
+    partitions_total_size
+FROM lib.rel_disk_usage()
+WHERE is_partitioned OR is_partition
+ORDER BY schema_name, relname;
+```
+## Código-fonte
 ```sql
 -- lib.rel_disk_usage v3
 -- PostgreSQL 16+
